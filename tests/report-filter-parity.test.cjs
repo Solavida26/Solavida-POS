@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
-const {build}=require('../sales-summary.js');
+const {build,day,saleDay}=require('../sales-summary.js');
 const html=fs.readFileSync('index.html','utf8');
 const start=html.indexOf('async function r85ReadAll('),end=html.indexOf('function exportOwnerReport()',start);
 assert(start>=0&&end>start);
@@ -31,12 +31,12 @@ function from(table){
  };return api;
 }
 const fields={r85Tab:3,r85Orders:[],r85Items:[],r85Payments:[],r85Collections:[],r85AllCollections:[],r85Audit:[],r85Employees:[],
- r94LoadSequence:0,r85TransactionVisible:50,r85TransactionPageKey:'',
+ r94LoadSequence:0,r85DailyVisible:50,r85TransactionVisible:50,r85TransactionPageKey:'',
  window:{r94SalesData:null},currentEmployeeRole:'owner',
  $:id=>({value:id==='r85From'?'2026-11-01':id==='r85To'?'2026-11-03':'',innerHTML:''}),
- r85Warn(){},r85OrderDate:o=>o.business_date||o.created_at,r85Completed:o=>o.status==='delivered',
+ r85Warn(){},r85DailyLoading(){},r85OrderDate:o=>o.business_date||o.created_at,r85Completed:o=>o.status==='delivered',
  r85Display(...args){throw Error('Report unexpectedly failed: '+args[3])},r85Render(){},
- db:{from},SolavidaSales:{build}};
+ db:{from},SolavidaSales:{build,day,saleDay}};
 vm.createContext(fields);
 vm.runInContext(html.slice(start,end),fields);
 (async()=>{
