@@ -301,6 +301,14 @@ main{margin-left:185px!important;width:calc(100vw - 185px)!important;padding:116
 .weekly-chart{height:270px!important;margin-top:10px!important;padding:15px 18px 0!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:28px!important;align-items:end!important;border-bottom:1px solid #dbe8ef!important}
 #monthlyChart.has-other{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
 #monthlyChart .month-chart-status{grid-column:1/-1;align-self:center;text-align:center;color:#6e8491;font-size:13px}
+/* Solavida area palette — North, South, Central, Walk-In, Other */
+#monthlyChart .week-bar-wrap:nth-child(1) .week-bar{background:linear-gradient(180deg,#4168f3,#1636be)!important;box-shadow:0 8px 16px #1636be29}
+#monthlyChart .week-bar-wrap:nth-child(2) .week-bar{background:linear-gradient(180deg,#ffad5b,#f06b19)!important;box-shadow:0 8px 16px #f06b1929}
+#monthlyChart .week-bar-wrap:nth-child(3) .week-bar{background:linear-gradient(180deg,#f5a9c8,#d65b95)!important;box-shadow:0 8px 16px #d65b9529}
+#monthlyChart .week-bar-wrap:nth-child(4) .week-bar{background:linear-gradient(180deg,#a4b45b,#6c7e2c)!important;box-shadow:0 8px 16px #6c7e2c29}
+#monthlyChart .week-bar-wrap:nth-child(5) .week-bar{background:linear-gradient(180deg,#bb7569,#843d32)!important;box-shadow:0 8px 16px #843d3229}
+.weekly-card .chart-legend .sales-dot{background:linear-gradient(90deg,#1636be 0 25%,#f06b19 25% 50%,#d65b95 50% 75%,#6c7e2c 75% 100%)!important;width:16px;border-radius:3px}
+
 .week-bar-wrap{height:100%;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important}
 .week-bar{width:58%!important;max-width:82px!important;min-width:34px!important;border-radius:9px 9px 3px 3px!important;background:linear-gradient(180deg,#55baf0,#1684d0)!important;box-shadow:0 8px 16px rgba(22,132,208,.16)!important}
 .week-bar-value{font-size:11px!important;font-weight:800!important;color:#173b55!important}
