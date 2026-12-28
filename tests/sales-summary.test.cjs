@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {build,day}=require('../sales-summary.js');
+const {build,day,dailyColumns,dailyValues,dailyTotals,dailyExportRows}=require('../sales-summary.js');
 const order=(id,date,amount,qty,more={})=>({id,business_date:date,actual_amount:amount,actual_qty:qty,status:'delivered',channel:'delivery',area:'North',...more});
 const data={from:'2026-11-01',to:'2026-11-12',orders:[
  order('old','2026-10-01',100,5),order('a','2026-11-01',200,10),order('w','2026-11-02',30,2,{channel:'walk_in'}),
@@ -25,6 +25,21 @@ const data={from:'2026-11-01',to:'2026-11-12',orders:[
  {id:'r4',credit_account_id:'unrelated',amount:999,payment_method:'cash',business_date:'2026-10-01'}
 ]};
 let s=build(data);
+assert.equal(s.daily.length,12,'every selected date has a row, including zero dates');
+assert.equal(s.daily.reduce((sum,d)=>sum+d.sales,0),s.sales);
+assert.equal(s.daily.reduce((sum,d)=>sum+d.tc,0),s.tc);
+assert.deepEqual(dailyColumns(s),['Date','Total Sales','Total TC','North','Central','South','Walk-in','Other / Unassigned']);
+assert.deepEqual(dailyValues(s,s.daily[0]),['2026-11-01',200,10,200,0,0,0,0]);
+assert.deepEqual(dailyValues(s,s.daily[1]),['2026-11-02',30,2,0,0,0,30,0]);
+assert.deepEqual(dailyValues(s,s.daily[2]),['2026-11-03',0,0,0,0,0,0,0],'collection-only date is not sales');
+assert.deepEqual(dailyValues(s,s.daily[11]),['2026-11-12',0.3,0,0,0,0,0,0.3]);
+assert.deepEqual(dailyTotals(s),['TOTAL',230.3,12,200,0,0,30,0.3]);
+assert.deepEqual(dailyExportRows(s).at(-1),dailyTotals(s));
+const zones=build({from:'2026-11-01',to:'2026-11-03',orders:[order('n','2026-11-01',35,1,{payment_status:'credit'}),order('c','2026-11-01',70,2,{area:'Central'}),order('s','2026-11-01',105,3,{area:'South'}),order('w','2026-11-01',60,2,{channel:'walk_in',area:'North'}),order('p','2026-11-01',999,99,{status:'pending'}),order('z',null,30,1,{delivered_at:'2026-11-01T16:00:00Z',area:'south'})],collections:[{id:'r',amount:1000,business_date:'2026-11-01'}]});
+assert.deepEqual(dailyColumns(zones),['Date','Total Sales','Total TC','North','Central','South','Walk-in']);
+assert.deepEqual(dailyValues(zones,zones.daily[0]),['2026-11-01',270,8,35,70,105,60]);
+assert.deepEqual(dailyValues(zones,zones.daily[1]),['2026-11-02',30,1,0,0,30,0],'Manila fallback crosses midnight correctly');
+assert.equal(zones.payments,100000);
 assert.equal(s.sales,23030);assert.equal(s.tc,12);
 assert.deepEqual(s.methods,{cash:4000,gcash:3000,bank_transfer:7000,other:30});assert.equal(s.payments,14030);
 assert.equal(s.current,17000);assert.equal(s.previous,5000);assert.equal(s.credit,22000);
