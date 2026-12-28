@@ -3116,7 +3116,7 @@ async function loadOwnerReports(){const sequence=++r94LoadSequence;r85Transactio
 const received=await r85ReadAll('payments','id,order_id,amount,payment_method,reference_number,received_at',q=>q.gte('received_at',startUtc).lt('received_at',endUtc));
 const selectedPayments=await r85ReadByIds('payments','id,order_id,amount,payment_method,reference_number,received_at','order_id',[...ids]);
 const payments=[...new Map([...received,...selectedPayments].map(p=>[p.id,p])).values()];
-const orderPayments=selectedPayments.filter(p=>ids.has(p.order_id)&&orders.some(o=>o.id===p.order_id&&r85Completed(o)));const collections=await r85ReadAll('credit_collections','id,credit_account_id,amount,original_amount,cancelled_at,cancellation_reason,updated_at,notes,reference_number,payment_method,business_date,collected_at,account:credit_accounts(customer:customers(full_name))',q=>q.or('business_date.lte.'+to+',business_date.is.null'));const allCollections=collections.filter(c=>{const d=String(c.business_date||c.collected_at||'').slice(0,10);return d>=from&&d<=to});const activeCollections=allCollections.filter(c=>!c.cancelled_at);const audit=await r85ReadAll('audit_logs','id,category,action,order_id,actor_employee_id,before_data,after_data,detail,created_at');const charges=await r85ReadAll('credit_charges','id,credit_account_id,order_id,amount,posted_at');const olderIds=[...new Set([...received.map(p=>p.order_id),...charges.map(c=>c.order_id)].filter(id=>id&&!ids.has(id)))];
+const orderPayments=selectedPayments.filter(p=>ids.has(p.order_id)&&orders.some(o=>o.id===p.order_id&&r85Completed(o)));const collections=await r85ReadAll('credit_collections','id,credit_account_id,amount,original_amount,cancelled_at,cancellation_reason,updated_at,notes,reference_number,payment_method,business_date,collected_at,account:credit_accounts(customer:customers(full_name))',q=>q.or('business_date.lte.'+to+',business_date.is.null'));const allCollections=collections.filter(c=>{const d=String(c.business_date||c.collected_at||'').slice(0,10);return d>=from&&d<=to});const activeCollections=allCollections.filter(c=>!c.cancelled_at);const audit=[]; // Correction history is fetched only when Owner opens an individual record.const charges=await r85ReadAll('credit_charges','id,credit_account_id,order_id,amount,posted_at');const olderIds=[...new Set([...received.map(p=>p.order_id),...charges.map(c=>c.order_id)].filter(id=>id&&!ids.has(id)))];
 const oldOrders=await r85ReadByIds('orders','id,channel,status,business_date,delivered_at,created_at','id',olderIds);
 const all=[...orders,...oldOrders];
 if(sequence!==r94LoadSequence)return;window.r94SalesData=SolavidaSales.build({orders:all,payments,collections,charges,from,to});r85Employees=employees;r85Orders=orders;r85Items=items;r85Payments=orderPayments;r85AllCollections=allCollections;r85Collections=activeCollections;r85Audit=audit;r85Render()}catch(e){if(sequence!==r94LoadSequence)return;window.r94SalesData=null;r85Orders=[];r85Items=[];r85Payments=[];r85Collections=[];r85AllCollections=[];r85Audit=[];r85Display(['Report status'],[['Unable to load report records.']],[], 'Database read failed: '+String(e.message||e)+'. No records were modified.')}}
@@ -3161,11 +3161,26 @@ function r85OpenCorrection(kind,id){
  const methods=['cash','gcash','bank_transfer','other'];
  $('r85CorrectionFields').innerHTML=(kind==='collection'?`<label>Collection Amount<input id="r85EditAmount" type="number" min="0.01" step="0.01" value="${r85N(record.amount)}"></label>`:`<table><thead><tr><th>Product</th><th>Actual Qty</th><th>Unit Price</th></tr></thead><tbody>${r85Items.filter(x=>x.order_id===id).map(x=>`<tr data-edit-item="${x.id}"><td>${esc(x.product?.name||'Product')}</td><td><input data-qty type="number" min="0" step="0.01" value="${r85N(x.delivered_qty??x.ordered_qty)}"></td><td><input data-price type="number" min="0" step="0.01" value="${r85N(x.unit_price)}"></td></tr>`).join('')}</tbody></table>`)+
  (isCredit?'<p>Credit sale: corrections update the customer’s credit charge.</p>':`<label>Payment Method<select id="r85EditMethod">${methods.map(m=>`<option value="${m}" ${(record.payment_method||payment?.payment_method)===m?'selected':''}>${r85Label(m)}</option>`).join('')}</select></label><label>Reference Number<input id="r85EditRef" value="${esc(kind==='collection'?record.reference_number||'':payment?.reference_number||'')}"></label>`)+`<label>Notes<textarea id="r85EditNotes">${esc(record.notes||'')}</textarea></label><label>Reason for Correction (Required)<textarea id="r85EditReason" placeholder="Explain what was wrong and why it needs correcting"></textarea></label>`;
- const history=r85Audit.filter(a=>a.order_id===id||a.detail?.transaction_id===id);
+ const history=[];
  $('r85CorrectionHistory').innerHTML=(cancelled&&kind==='collection'?`<p><strong>Cancelled original amount: ${r85Money(record.original_amount)}</strong><br>${esc(record.cancellation_reason||'')}</p>`:'')+history.map(a=>`<details><summary>${esc(r85Label(a.action))} · ${esc(new Date(a.created_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'}))}</summary><p>${esc(a.detail?.reason||'')}</p><p>Amount: ${r85Money(a.before_data?.order?.actual_amount??a.before_data?.amount)} → ${r85Money(a.after_data?.order?.actual_amount??a.after_data?.amount)}</p><p>Recorded By: ${esc(r85Employees.find(e=>e.id===a.actor_employee_id)?.full_name||"Assisted Correction")}</p></details>`).join('');
  $('r85EditSave').hidden=cancelled;$('r85EditCancel').hidden=cancelled;$('r85CorrectionError').textContent='';
  $('r85CorrectionFields').querySelectorAll('input,select,textarea').forEach(x=>x.disabled=cancelled);
  $('r85Correction').showModal();
+ $('r85CorrectionHistory').innerHTML='<p>Loading correction history…</p>';
+ // Fetch only the selected transaction's audit events, without loading the
+ // entire historical audit ledger when the Reports page first opens.
+ (async()=>{
+  try{
+   const cols='id,category,action,order_id,actor_employee_id,before_data,after_data,detail,created_at';
+   const logs=await r85ReadAll('audit_logs',cols,q=>kind==='order'?q.eq('order_id',id):q.eq('detail->>transaction_id',id));
+   if(r85Editing?.id!==id||!$('r85Correction').open)return;
+   const details=logs.map(a=>`<details><summary>${esc(r85Label(a.action))} · ${esc(new Date(a.created_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'}))}</summary><p>${esc(a.detail?.reason||'')}</p><p>Amount: ${r85Money(a.before_data?.order?.actual_amount??a.before_data?.amount)} → ${r85Money(a.after_data?.order?.actual_amount??a.after_data?.amount)}</p><p>Recorded By: ${esc(r85Employees.find(e=>e.id===a.actor_employee_id)?.full_name||'Assisted Correction')}</p></details>`).join('');
+   $('r85CorrectionHistory').innerHTML=(cancelled&&kind==='collection'?`<p><strong>Cancelled original amount: ${r85Money(record.original_amount)}</strong><br>${esc(record.cancellation_reason||'')}</p>`:'')+(details||'<p>No correction history recorded.</p>');
+  }catch(e){
+   if(r85Editing?.id===id&&$('r85Correction').open)
+    $('r85CorrectionHistory').textContent='Correction history could not be loaded: '+String(e.message||e);
+  }
+ })();
 }
 async function r85SaveCorrection(action){
  if(r85Saving||!r85Editing)return;const {kind,id,record}=r85Editing;const reason=$('r85EditReason').value.trim();
