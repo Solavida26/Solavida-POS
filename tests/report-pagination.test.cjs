@@ -16,7 +16,7 @@ const context = {
  r85Orders:Array.from({length:125},(_,i)=>({id:'o'+i,order_no:'SV-'+i,business_date:'2026-11-10',status:'delivered',channel:'delivery',actual_amount:30,customer:{full_name:i===75?'Unique Customer':'Customer '+i}})),
  r85Payments:[],r85AllCollections:[],
  $:id=>elements[id],
- document:{createElement(){return {id:'',innerHTML:'',style:{cssText:''},querySelector(){return {onclick:null}}};}},
+ document:{createElement(){return {id:'',innerHTML:'',style:{cssText:''},querySelector(){return this._button||(this._button={onclick:null})}};}},
  r85OrderDate:o=>o.business_date,
  r85ShortOrderNo:s=>s,
  r85N:v=>Number(v||0),
