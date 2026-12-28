@@ -35,7 +35,7 @@ const fields={r85Tab:3,r85Orders:[],r85Items:[],r85Payments:[],r85Collections:[]
  window:{r94SalesData:null},currentEmployeeRole:'owner',
  $:id=>({value:id==='r85From'?'2026-11-01':id==='r85To'?'2026-11-03':'',innerHTML:''}),
  r85Warn(){},r85OrderDate:o=>o.business_date||o.created_at,r85Completed:o=>o.status==='delivered',
- r85Display(){throw Error('Report unexpectedly failed')},r85Render(){},
+ r85Display(...args){throw Error('Report unexpectedly failed: '+args[3])},r85Render(){},
  db:{from},SolavidaSales:{build}};
 vm.createContext(fields);
 vm.runInContext(html.slice(start,end),fields);
