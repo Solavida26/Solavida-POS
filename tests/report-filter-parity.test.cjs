@@ -24,9 +24,9 @@ function from(table){
  gte(col,val){filters.push(r=>String(r[col]||'')>=val);calls.push([table,'gte',col]);return api},
  lt(col,val){filters.push(r=>String(r[col]||'')<val);calls.push([table,'lt',col]);return api},
  or(exp){calls.push([table,'or',exp]);if(exp.startsWith('and(business_date.gte.')){
-   const m=exp.match(/business_date.gte.(\\d{4}-\\d{2}-\\d{2}).*business_date.lte.(\\d{4}-\\d{2}-\\d{2})/);
+   const m=exp.match(/business_date.gte.(\d{4}-\d{2}-\d{2}).*business_date.lte.(\d{4}-\d{2}-\d{2})/);
    assert(m);filters.push(r=>!r.business_date||(r.business_date>=m[1]&&r.business_date<=m[2]));
-  }else{const m=exp.match(/business_date.lte.(\\d{4}-\\d{2}-\\d{2})/);assert(m);filters.push(r=>!r.business_date||r.business_date<=m[1]);}return api},
+  }else{const m=exp.match(/business_date.lte.(\d{4}-\d{2}-\d{2})/);assert(m);filters.push(r=>!r.business_date||r.business_date<=m[1]);}return api},
  then(resolve,reject){const result=fixtures[table].filter(row=>filters.every(f=>f(row))).slice(startRow,endRow+1);transferred+=result.length;return Promise.resolve({data:result,error:null}).then(resolve,reject)}
  };return api;
 }
