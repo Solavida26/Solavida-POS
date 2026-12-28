@@ -820,7 +820,7 @@ main{
 #customers .customer-table th,#customers .customer-table td{padding:10px 8px;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:middle}
 #customers .customer-table th{font-size:11px;line-height:1.25}
 #customers .customer-table td{font-size:13px;line-height:1.35}
-#customers .customer-name-cell strong,#customers .customer-name-cell small{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#customers .customer-name-cell strong,#customers .customer-name-cell small{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.7em}
 #customers .customer-name-cell strong{font-size:14px;line-height:1.35}
 #customers .customer-name-cell small{font-size:11px;line-height:1.35}
 #customers .customer-table th:nth-child(7),#customers .customer-table td:nth-child(7),#customers .customer-table th:last-child,#customers .customer-table td:last-child{text-align:center}
@@ -2186,7 +2186,7 @@ function renderCustomerRows(){
   $('customerEmpty').classList.toggle('hidden',rows.length>0);
   $('customerRows').innerHTML=rows.map(({c,last,days})=>{
     const bal=Math.max(0,Number(customerBalances[c.id]||0));
-    return `<tr><td class="customer-name-cell"><strong>${escapeHtml(c.full_name||'Unnamed')}</strong><small>${escapeHtml(c.address||'No address')}</small></td><td data-label="Phone">${escapeHtml(c.mobile||'—')}</td><td data-label="Type">${customerTypeLabel(c.customer_type)}</td><td data-label="Area">${escapeHtml(c.area||'—')}</td><td data-label="Last Order">${customerDate(last)}</td><td data-label="Days Since" class="${customerIsOverdue(days)?'customer-days-alert':''}">${days==null?'—':days+' day'+(days===1?'':'s')}</td><td data-label="Loyalty">${Number(c.loyalty_points||0)}</td><td data-label="Outstanding Credit" class="customer-credit ${bal>0?'has-credit':''}">${peso(bal)}</td><td><button class="customer-view-btn" onclick="openCustomerProfile('${c.id}')">View</button></td></tr>`;
+    return `<tr><td class="customer-name-cell"><strong title="${escapeHtml(c.full_name||'Unnamed')}">${escapeHtml(c.full_name||'Unnamed')}</strong><small title="${escapeHtml(c.address||'No address')}">${escapeHtml(c.address||'No address')}</small></td><td data-label="Phone">${escapeHtml(c.mobile||'—')}</td><td data-label="Type">${customerTypeLabel(c.customer_type)}</td><td data-label="Area">${escapeHtml(c.area||'—')}</td><td data-label="Last Order">${customerDate(last)}</td><td data-label="Days Since" class="${customerIsOverdue(days)?'customer-days-alert':''}">${days==null?'—':days+' day'+(days===1?'':'s')}</td><td data-label="Loyalty">${Number(c.loyalty_points||0)}</td><td data-label="Outstanding Credit" class="customer-credit ${bal>0?'has-credit':''}">${peso(bal)}</td><td><button class="customer-view-btn" onclick="openCustomerProfile('${c.id}')">View</button></td></tr>`;
   }).join('');
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]));}
