@@ -51,6 +51,7 @@ const path = require('node:path');
       document.getElementById('app').classList.remove('hidden');
       document.querySelectorAll('#app>main>section').forEach(el=>el.classList.add('hidden'));
       document.getElementById('customers').classList.remove('hidden');
+      document.querySelectorAll('#mainTabs .tab').forEach(el=>el.classList.toggle('active',el.dataset.tab==='customers'));
       document.getElementById('employee').textContent='Sample Owner • owner';
       window.currentEmployeeRole='owner';
       await loadCustomerModule();
@@ -100,7 +101,12 @@ const path = require('node:path');
       assert.ok(metrics.scroll<=metrics.wrap+1,'Customer list overflow at '+width+': '+JSON.stringify(metrics));
       assert.ok(metrics.pageWidth<=metrics.viewport+1,'Page overflow at '+width+': '+JSON.stringify(metrics));
       assert.ok(metrics.viewLeft>=metrics.wrapLeft-1&&metrics.viewRight<=metrics.wrapRight+1,'View not within list at '+width);
-      if(metrics.display==='table')assert.ok(metrics.name/metrics.tableWidth<=.27,'Name column too wide at '+width);
+      if(metrics.display==='table'){
+        assert.ok(metrics.name/metrics.tableWidth<=.27,'Name column too wide at '+width);
+        const longRow=rows.filter({hasText:'Sample sixteen'});
+        assert.ok((await longRow.boundingBox()).height<115,'Long name/address created an excessively tall row at '+width);
+        assert.match(await longRow.locator('.customer-name-cell strong').getAttribute('title'),/VeryLongUnspacedName/);
+      }
       else assert.equal(metrics.display,'block');
       console.log('PASS layout '+width+'px: '+metrics.display+', list '+metrics.wrap+'px, no horizontal scrolling');
       if(width===1440&&process.env.CUSTOMER_SCREENSHOT)await page.screenshot({path:process.env.CUSTOMER_SCREENSHOT});
