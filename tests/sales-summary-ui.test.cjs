@@ -6,7 +6,7 @@ await page.addInitScript(()=>{
  window.mapMarkers=[];window.mapLines=[];
  window.L={map:()=>({setView(){return this;},remove(){},fitBounds(){}}),tileLayer:()=>({addTo(){}}),layerGroup:()=>({addTo(){return this;},clearLayers(){window.mapMarkers=[];window.mapLines=[];}}),divIcon:x=>x,latLngBounds:x=>x,marker:(point,options)=>{window.mapMarkers.push({point,options});return {addTo(){return this;},bindPopup(){return this;},bindTooltip(){return this;}};},polyline:points=>{window.mapLines.push(points);return {addTo(){return this;}};}};
  window.fixture={customers:[{id:'c1',full_name:'Maria Santos',area:'North',active:true,google_maps_url:'https://www.google.com/maps/search/?api=1&query=9.33%2C123.30'},{id:'c2',full_name:'Rosa Cruz',area:'South',active:true}],employees:[{id:'e1',full_name:'Owner',active:true,auth_user_id:'a1'},{id:'e2',full_name:'Driver One',active:true,auth_user_id:'a2'},{id:'e3',full_name:'Helper One',active:true,auth_user_id:null}],orders:[{id:'o1',order_no:'2026-0012',customer_id:'c1',area:'North',business_date:'2026-10-06',status:'pending',payment_status:'unpaid',order_items:[{ordered_qty:4,product:{unit:'container'}}]},{id:'o2',order_no:'2026-0013',customer_id:'c2',area:'South',business_date:d,status:'pending',payment_status:'unpaid',order_items:[{ordered_qty:6,product:{unit:'container'}}]}],delivery_locations:[],delivery_trips:[],delivery_stops:[],delivery_trip_members:[],delivery_route_events:[]};window.calls=[];window.queryCalls=[];
- const query=table=>{const obj={then:resolve=>Promise.resolve({data:window.fixture[table]||[],error:window.failTable===table?{message:'Controlled read failure'}:null}).then(resolve)};for(const m of ['select','order','eq','gte','lte','range','in','limit','is','not'])obj[m]=(...args)=>{window.queryCalls.push([table,m,...args]);return obj;};return obj;};
+ const query=table=>{const obj={then:resolve=>Promise.resolve({data:window.fixture[table]||[],error:window.failTable===table?{message:'Controlled read failure'}:null}).then(resolve)};for(const m of ['select','order','eq','gte','lte','lt','or','range','in','limit','is','not'])obj[m]=(...args)=>{window.queryCalls.push([table,m,...args]);return obj;};return obj;};
  window.testDb={auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,rpc:async(n,a)=>{window.calls.push([n,a]);if(n==='delivery_can_dispatch')return {data:window.currentEmployeeRole==='owner',error:null};if(n==='delivery_customer_recency')return {data:[],error:null};return {data:null,error:null};}};
 });
 await page.goto('file://'+require('path').resolve(__dirname,'../index.html'));
@@ -32,6 +32,11 @@ await page.evaluate(()=>{window.printedHtml='';window.open=()=>({document:{write
 await page.waitForFunction(()=>window.printCalls===1);assert.match(await page.evaluate(()=>window.printedHtml),/2026-11-01 to 2026-11-12/);assert.match(await page.evaluate(()=>window.printedHtml),/₱220.00/);assert.match(await page.evaluate(()=>window.printedHtml),/Current/);
 // Only report reads have been performed. Existing correction buttons remain available.
 assert.ok(await page.locator('#r85TransactionBody button').count());
+assert.equal(await page.evaluate(()=>window.queryCalls.filter(c=>c[0]==='audit_logs').length),0,'No full audit log downloaded during report load');
+await page.locator('#r85TransactionBody button').first().click();
+await page.waitForFunction(()=>document.getElementById('r85CorrectionHistory').textContent.includes('No correction history recorded'));
+assert.ok(await page.evaluate(()=>window.queryCalls.some(c=>c[0]==='audit_logs'&&c[1]==='eq')),'Correction opens scoped audit-history read');
+await page.evaluate(()=>document.getElementById('r85Correction').close());
 assert.equal(await page.evaluate(()=>window.calls.length),0);
 await page.locator('#reports').screenshot({path:'/tmp/solavida-sales-desktop.png'});
 console.log('SALES_SCREENSHOT_BASE64:'+fs.readFileSync('/tmp/solavida-sales-desktop.png').toString('base64'));
