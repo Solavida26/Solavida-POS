@@ -32,6 +32,11 @@ await page.evaluate(()=>{window.printedHtml='';window.open=()=>({document:{write
 await page.waitForFunction(()=>window.printCalls===1);assert.match(await page.evaluate(()=>window.printedHtml),/2026-11-01 to 2026-11-12/);assert.match(await page.evaluate(()=>window.printedHtml),/₱220.00/);assert.match(await page.evaluate(()=>window.printedHtml),/Current/);
 // Only report reads have been performed. Existing correction buttons remain available.
 assert.ok(await page.locator('#r85TransactionBody button').count());
+assert.equal(await page.evaluate(()=>window.queryCalls.filter(c=>c[0]==='audit_logs').length),0,'No full audit log downloaded during report load');
+await page.locator('#r85TransactionBody button').first().click();
+await page.waitForFunction(()=>document.getElementById('r85CorrectionHistory').textContent.includes('No correction history recorded'));
+assert.ok(await page.evaluate(()=>window.queryCalls.some(c=>c[0]==='audit_logs'&&c[1]==='eq')),'Correction opens scoped audit-history read');
+await page.evaluate(()=>document.getElementById('r85Correction').close());
 assert.equal(await page.evaluate(()=>window.calls.length),0);
 await page.locator('#reports').screenshot({path:'/tmp/solavida-sales-desktop.png'});
 console.log('SALES_SCREENSHOT_BASE64:'+fs.readFileSync('/tmp/solavida-sales-desktop.png').toString('base64'));
