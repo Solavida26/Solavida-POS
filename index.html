@@ -800,6 +800,54 @@ main{
 @media(max-width:700px){.delivery-item-fields{grid-template-columns:minmax(0,1fr) minmax(100px,.7fr)!important}.delivery-field-product{grid-column:1/-1}.delivery-field-container-type{grid-column:1/2}.delivery-item-price-wrap{grid-column:1/2}.delivery-item-line-total{grid-column:2/3!important;grid-row:auto}.delivery-item-fields .delivery-remove{grid-column:2/3;grid-row:2;justify-self:end;margin-top:25px!important}}
 </style>
 
+<style id="solavida-customers-compact-recency">
+/* Keep the desktop table bounded by the Customers card, regardless of text length. */
+#customers .customer-toolbar{grid-template-columns:minmax(180px,1fr) minmax(108px,140px) minmax(118px,155px) minmax(148px,192px) max-content;gap:8px}
+#customers .customer-toolbar>*{min-width:0}
+#customers .customer-toolbar input,#customers .customer-toolbar select{min-width:0;max-width:100%;margin:0}
+#customers #customerCount{white-space:nowrap}
+#customers .customer-table-wrap{width:100%;max-width:100%;min-width:0;overflow:hidden;container-type:inline-size}
+#customers .customer-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+#customers .customer-table col:nth-child(1){width:25%}
+#customers .customer-table col:nth-child(2){width:13%}
+#customers .customer-table col:nth-child(3){width:12%}
+#customers .customer-table col:nth-child(4){width:7%}
+#customers .customer-table col:nth-child(5){width:11%}
+#customers .customer-table col:nth-child(6){width:8%}
+#customers .customer-table col:nth-child(7){width:6%}
+#customers .customer-table col:nth-child(8){width:11%}
+#customers .customer-table col:nth-child(9){width:7%}
+#customers .customer-table th,#customers .customer-table td{padding:10px 8px;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:middle}
+#customers .customer-table th{font-size:11px;line-height:1.25}
+#customers .customer-table td{font-size:13px;line-height:1.35}
+#customers .customer-name-cell strong,#customers .customer-name-cell small{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.7em}
+#customers .customer-name-cell strong{font-size:14px;line-height:1.35}
+#customers .customer-name-cell small{font-size:11px;line-height:1.35}
+#customers .customer-table th:nth-child(7),#customers .customer-table td:nth-child(7),#customers .customer-table th:last-child,#customers .customer-table td:last-child{text-align:center}
+#customers .customer-view-btn{font-size:12px!important;max-width:100%;white-space:nowrap;padding:7px 8px}
+@media(max-width:1140px){
+  #customers .customer-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #customers #customerSearch,#customers #customerCount{grid-column:1/-1}
+  #customers #customerCount{text-align:left!important}
+}
+@media(max-width:600px){
+  #customers .customer-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #customers #customerLastOrderFilter{grid-column:1/-1}
+}
+@container(max-width:840px){
+  /* Small screens: the same records become labeled, two-column rows; View is always accessible. */
+  #customers .customer-table,#customers .customer-table tbody{display:block;width:100%}
+  #customers .customer-table colgroup{display:none}
+  #customers .customer-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #customers .customer-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px;border-bottom:1px solid #e5eef3}
+  #customers .customer-table tbody tr:last-child{border-bottom:0}
+  #customers .customer-table td{display:block;padding:0;border:0;text-align:left!important;min-width:0}
+  #customers .customer-table td.customer-name-cell{grid-column:1/-1;padding-bottom:8px;border-bottom:1px solid #edf3f6}
+  #customers .customer-table td:not(.customer-name-cell):not(:last-child)::before{content:attr(data-label);display:block;margin-bottom:3px;color:#76909e;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  #customers .customer-table td:last-child{align-self:end;text-align:right!important}
+  #customers .customer-table td:last-child .customer-view-btn{min-height:36px}
+}
+</style>
 <meta name="solavida-pos-version" content="V81 Customer Save and Delivery Row Fixes">
 
 <style id="solavida-v82-duplicate-order-guard">
@@ -1183,13 +1231,14 @@ main{
 
   <div class="card">
     <div class="customer-toolbar">
-      <input id="customerSearch" placeholder="Search customer name, phone or address...">
-      <select id="customerAreaFilter"><option value="">All Areas</option><option>North</option><option>Central</option><option>South</option></select>
-      <select id="customerTypeFilter"><option value="">All Types</option><option value="residential">Residential</option><option value="establishment">Establishment</option><option value="outlet">Outlet</option></select>
+      <input id="customerSearch" aria-label="Search customers" placeholder="Search customer name, phone or address...">
+      <select id="customerAreaFilter" aria-label="Customer Area"><option value="">All Areas</option><option>North</option><option>Central</option><option>South</option></select>
+      <select id="customerTypeFilter" aria-label="Customer Type"><option value="">All Types</option><option value="residential">Residential</option><option value="establishment">Establishment</option><option value="outlet">Outlet</option></select>
+      <select id="customerLastOrderFilter" aria-label="Last Order"><option value="">Last Order: All</option><option value="red">Red Days Since (16+)</option><option value="7">7+ days since order</option><option value="15">15+ days since order</option><option value="30">30+ days since order</option><option value="no-date">No order date</option></select>
       <div id="customerCount" class="muted" style="text-align:right">0 customers</div>
     </div>
     <div class="customer-table-wrap">
-      <table class="customer-table"><thead><tr><th>Customer</th><th>Phone</th><th>Type</th><th>Area</th><th>Last Order</th><th>Days Since</th><th>Loyalty</th><th>Outstanding Credit</th><th></th></tr></thead><tbody id="customerRows"></tbody></table>
+      <table class="customer-table"><colgroup><col><col><col><col><col><col><col><col><col></colgroup><thead><tr><th scope="col">Customer</th><th scope="col">Phone</th><th scope="col">Type</th><th scope="col">Area</th><th scope="col">Last Order</th><th scope="col">Days Since</th><th scope="col">Loyalty</th><th scope="col">Outstanding Credit</th><th scope="col">Action</th></tr></thead><tbody id="customerRows"></tbody></table>
       <div id="customerEmpty" class="customer-empty hidden">No customers found.</div>
     </div>
   </div>
@@ -2085,6 +2134,14 @@ function customerDaysSince(v){
   const datePH=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila'}).format(d);
   return Math.max(0,Math.floor((new Date(todayPH+'T00:00:00+08:00')-new Date(datePH+'T00:00:00+08:00'))/86400000));
 }
+function customerIsOverdue(days){return days!=null&&days>15}
+function customerLastOrderDate(c){return customerLastOrders[c.id]||c.last_order_at}
+function customerLastOrderMatches(days,filter){
+  if(!filter)return true;
+  if(filter==='red')return customerIsOverdue(days);
+  if(filter==='no-date')return days==null;
+  return days!=null&&['7','15','30'].includes(filter)&&days>=Number(filter);
+}
 function customerPriceText(v,standard){return v!=null&&v!==''?peso(Number(v)):peso(standard)+' standard'}
 
 async function loadCustomerModule(){
@@ -2117,18 +2174,19 @@ async function loadCustomerModule(){
 
 function renderCustomerRows(){
   const q=($('customerSearch').value||'').trim().toLowerCase();
-  const area=$('customerAreaFilter').value,type=$('customerTypeFilter').value;
+  const area=$('customerAreaFilter').value,type=$('customerTypeFilter').value,lastOrderFilter=$('customerLastOrderFilter').value;
   const rows=customers.filter(c=>{
     if(area&&c.area!==area)return false;
     if(type&&c.customer_type!==type)return false;
     if(q){const hay=[c.full_name,c.mobile,c.address,c.city_municipality,c.area].filter(Boolean).join(' ').toLowerCase();if(!hay.includes(q))return false;}
     return true;
-  });
+  }).map(c=>{const last=customerLastOrderDate(c);return {c,last,days:customerDaysSince(last)};})
+    .filter(({days})=>customerLastOrderMatches(days,lastOrderFilter));
   $('customerCount').textContent=`${rows.length} customer${rows.length===1?'':'s'}`;
   $('customerEmpty').classList.toggle('hidden',rows.length>0);
-  $('customerRows').innerHTML=rows.map(c=>{
-    const last=customerLastOrders[c.id]||c.last_order_at; const days=customerDaysSince(last); const bal=Math.max(0,Number(customerBalances[c.id]||0));
-    return `<tr><td class="customer-name-cell"><strong>${escapeHtml(c.full_name||'Unnamed')}</strong><small>${escapeHtml(c.address||'No address')}</small></td><td>${escapeHtml(c.mobile||'—')}</td><td>${customerTypeLabel(c.customer_type)}</td><td>${escapeHtml(c.area||'—')}</td><td>${customerDate(last)}</td><td class="${days!=null&&days>15?'customer-days-alert':''}">${days==null?'—':days+' day'+(days===1?'':'s')}</td><td>${Number(c.loyalty_points||0)}</td><td class="customer-credit ${bal>0?'has-credit':''}">${peso(bal)}</td><td><button class="customer-view-btn" onclick="openCustomerProfile('${c.id}')">View</button></td></tr>`;
+  $('customerRows').innerHTML=rows.map(({c,last,days})=>{
+    const bal=Math.max(0,Number(customerBalances[c.id]||0));
+    return `<tr><td class="customer-name-cell"><strong title="${escapeHtml(c.full_name||'Unnamed')}">${escapeHtml(c.full_name||'Unnamed')}</strong><small title="${escapeHtml(c.address||'No address')}">${escapeHtml(c.address||'No address')}</small></td><td data-label="Phone">${escapeHtml(c.mobile||'—')}</td><td data-label="Type">${customerTypeLabel(c.customer_type)}</td><td data-label="Area">${escapeHtml(c.area||'—')}</td><td data-label="Last Order">${customerDate(last)}</td><td data-label="Days Since" class="${customerIsOverdue(days)?'customer-days-alert':''}">${days==null?'—':days+' day'+(days===1?'':'s')}</td><td data-label="Loyalty">${Number(c.loyalty_points||0)}</td><td data-label="Outstanding Credit" class="customer-credit ${bal>0?'has-credit':''}">${peso(bal)}</td><td><button class="customer-view-btn" onclick="openCustomerProfile('${c.id}')">View</button></td></tr>`;
   }).join('');
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]));}
@@ -2168,10 +2226,10 @@ async function saveMainCustomer(){
 }
 async function openCustomerProfile(id){
   const c=customers.find(x=>x.id===id);if(!c)return;
-  const orders=(customerOrdersCache[id]||[]).filter(o=>o.status==='delivered').slice(0,12); const bal=Math.max(0,Number(customerBalances[id]||0)); const last=customerLastOrders[id]||c.last_order_at; const days=customerDaysSince(last);
+  const orders=(customerOrdersCache[id]||[]).filter(o=>o.status==='delivered').slice(0,12); const bal=Math.max(0,Number(customerBalances[id]||0)); const last=customerLastOrderDate(c); const days=customerDaysSince(last);
   const purified=c.assigned_price!=null?Number(c.assigned_price):35;
   $('customerProfileContent').innerHTML=`<div class="customer-profile-head"><div><div class="customers-kicker">CUSTOMER PROFILE</div><h2>${escapeHtml(c.full_name||'Unnamed')}</h2><div class="profile-sub">${escapeHtml(c.mobile||'No phone')} • ${customerTypeLabel(c.customer_type)} • ${escapeHtml(c.area||'No area')}</div></div><button class="customer-close" onclick="closeCustomerProfile()">×</button></div>
-  <div class="customer-profile-summary"><div class="profile-stat"><span>Last Order</span><strong>${customerDate(last)}</strong></div><div class="profile-stat"><span>Days Since</span><strong class="${days!=null&&days>15?'customer-days-alert':''}">${days==null?'—':days}</strong></div><div class="profile-stat"><span>Loyalty</span><strong>${Number(c.loyalty_points||0)} pts</strong></div><div class="profile-stat"><span>Credit</span><strong class="${bal>0?'customer-days-alert':''}">${peso(bal)}</strong></div></div>
+  <div class="customer-profile-summary"><div class="profile-stat"><span>Last Order</span><strong>${customerDate(last)}</strong></div><div class="profile-stat"><span>Days Since</span><strong class="${customerIsOverdue(days)?'customer-days-alert':''}">${days==null?'—':days}</strong></div><div class="profile-stat"><span>Loyalty</span><strong>${Number(c.loyalty_points||0)} pts</strong></div><div class="profile-stat"><span>Credit</span><strong class="${bal>0?'customer-days-alert':''}">${peso(bal)}</strong></div></div>
   <div class="profile-section"><h4>Basic Information</h4><div class="profile-info-grid"><div class="profile-info"><span>Phone</span><strong>${escapeHtml(c.mobile||'—')}</strong></div><div class="profile-info"><span>Customer Type</span><strong>${customerTypeLabel(c.customer_type)}</strong></div><div class="profile-info"><span>Area</span><strong>${escapeHtml(c.area||'—')}</strong></div><div class="profile-info"><span>City / Municipality</span><strong>${escapeHtml(c.city_municipality||'—')}</strong></div><div class="profile-info" style="grid-column:1/-1"><span>Address</span><strong>${escapeHtml(c.address||'—')}</strong></div></div>${normalizeGoogleMapsLink(c.google_maps_url)?`<a class="profile-map" target="_blank" rel="noopener" href="${normalizeGoogleMapsLink(c.google_maps_url)}">📍 Open saved location in Google Maps</a>`:''}</div>
   <div class="profile-section"><h4>Delivery Pricing</h4><div class="profile-pricing"><div class="profile-price-row"><span>Purified Water — Container</span><strong>${customerPriceText(c.assigned_price,35)} / container</strong></div><div class="profile-price-row"><span>Alkaline Water — Container</span><strong>₱55.00 standard / container</strong></div></div></div>
   <div class="profile-section"><h4>Transaction History</h4><div class="profile-orders"><div class="profile-order-row header"><span>Order</span><span>Date</span><span>Qty</span><span>Amount</span></div>${orders.length?orders.map(o=>`<div class="profile-order-row"><b>${escapeHtml(o.order_no||'—')}</b><span>${customerDate(o.delivered_at||o.created_at)}</span><span>${Number(o.actual_qty||0)}</span><span>${peso(Number(o.actual_amount||0))}</span></div>`).join(''):'<div style="padding:14px;color:#8ca0aa;font-size:11px">No completed delivery history yet.</div>'}</div></div>
@@ -2207,6 +2265,7 @@ $('saveMainCustomer').onclick=saveMainCustomer;
 $('customerSearch').oninput=renderCustomerRows;
 $('customerAreaFilter').onchange=renderCustomerRows;
 $('customerTypeFilter').onchange=renderCustomerRows;
+$('customerLastOrderFilter').onchange=renderCustomerRows;
 $('customerProfileModal').addEventListener('click',e=>{if(e.target.id==='customerProfileModal')closeCustomerProfile()});
 
 async function dashboard(){

@@ -27,3 +27,10 @@ jobs:
       - run: node tests/trip-desk-ui.test.cjs
       - run: node tests/sidebar-ui.test.cjs
       - run: node tests/sales-summary-ui.test.cjs
+      - run: node tests/customers-ui.test.cjs
+        env:
+          CUSTOMER_SCREENSHOT: /tmp/solavida-customers-desktop.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: customers-ui-preview
+          path: /tmp/solavida-customers-desktop.png
