@@ -1,49 +1,31 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const html = fs.readFileSync('index.html', 'utf8');
-const a = html.indexOf('let r85TransactionVisible=50');
-const b = html.indexOf('function r85CloseCorrection()', a);
-assert(a >= 0 && b > a, '50-at-a-time report implementation present');
-const elements = {
- r85Transactions:{hidden:false, children:[], querySelector(sel){return this.children.find(x=>x.id===sel.slice(1))||null;},appendChild(x){this.children.push(x);}},
- reports:{classList:{toggle(){} }},
- r85TransactionSearch:{value:''},r85TransactionCount:{textContent:''},r85TransactionBody:{innerHTML:''},
- r85From:{value:'2026-11-01'},r85To:{value:'2026-11-30'}
-};
-const context = {
- r85Tab:3,
- r85Orders:Array.from({length:125},(_,i)=>({id:'o'+i,order_no:'SV-'+i,business_date:'2026-11-10',status:'delivered',channel:'delivery',actual_amount:30,customer:{full_name:i===75?'Unique Customer':'Customer '+i}})),
- r85Payments:[],r85AllCollections:[],
- $:id=>elements[id],
- document:{createElement(){return {id:'',innerHTML:'',style:{cssText:''},querySelector(){return this._button||(this._button={onclick:null})}};}},
- r85OrderDate:o=>o.business_date,
- r85ShortOrderNo:s=>s,
- r85N:v=>Number(v||0),
- r85Money:n=>'₱'+Number(n).toFixed(2),
- r85Label:s=>String(s||''),
- esc:s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;'),
-};
-vm.createContext(context);
-vm.runInContext(html.slice(a,b),context);
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const SolavidaSales=require('../sales-summary.js');
+const html=fs.readFileSync('index.html','utf8'),a=html.indexOf('let r85DailyVisible=50'),b=html.indexOf('function r85CloseCorrection()',a);
+assert(a>=0&&b>a);
+const node=()=>({innerHTML:'',textContent:'',hidden:true,value:'',open:false,showModal(){this.open=true},close(){this.open=false}});
+const elements=Object.fromEntries(['r85Transactions','r85DailySummary','r85DailyCount','r85DailyMore','r85DailyExport','r85DailyPrint','r85DailyDetail','r85DailyTitle','r85DailyStats','r85TransactionSearch','r85TransactionCount','r85TransactionBody','r85TransactionMore','r85From','r85To'].map(id=>[id,node()]));
+elements.reports={classList:{toggle(){}}};elements.r85From.value='2026-11-01';elements.r85To.value='2026-11-30';
+const orders=Array.from({length:125},(_,i)=>({id:'o'+i,order_no:'SV-'+String(i).padStart(3,'0'),business_date:'2026-11-10',status:'delivered',channel:'delivery',actual_amount:30,actual_qty:1,customer:{full_name:i===75?'Unique Customer':'Customer '+i},area:'North'}));
+orders.push({id:'other',order_no:'SV-999',business_date:'2026-11-11',status:'delivered',channel:'walk_in',actual_qty:1,actual_amount:25});
+const collections=[{id:'collection',business_date:'2026-11-10',payment_method:'cash',amount:500,account:{customer:{full_name:'Collection Client'}}},{id:'col-other',business_date:'2026-11-12',payment_method:'gcash',amount:60}];
+const sales=SolavidaSales.build({orders,collections,from:elements.r85From.value,to:elements.r85To.value});
+const context={r85Tab:3,r85Orders:orders,r85Payments:[],r85AllCollections:collections,SolavidaSales,window:{r94SalesData:sales,currentEmployeeRole:'owner'},$:id=>elements[id],r94DailyReportValid:()=>true,r94DailyTable:(s,actions,limit)=>s.daily.slice(0,limit).map(d=>'<tr data-day="'+d.date+'">').join(''),r85ShortOrderNo:s=>s,r85N:n=>Number(n||0),r85Money:n=>'₱'+Number(n).toFixed(2),r85Label:s=>String(s||''),esc:s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;')};
+vm.createContext(context);vm.runInContext(html.slice(a,b),context);
 const countRows=()=> (elements.r85TransactionBody.innerHTML.match(/<tr>/g)||[]).length;
 context.r85ManageRender();
-assert.equal(countRows(),50,'only 50 rows initially rendered');
-assert.match(elements.r85TransactionCount.textContent,/Showing 50 of 125/);
-const loadMore=()=>elements.r85Transactions.children[0].querySelector('button').onclick();
-loadMore();
-assert.equal(countRows(),100,'second batch renders 100 total');
-loadMore();
-assert.equal(countRows(),125,'all rows displayed by third batch');
-assert.match(elements.r85Transactions.children[0].innerHTML,/All matching transactions displayed/);
-elements.r85TransactionSearch.value='Unique Customer';
-context.r85ManageRender();
-assert.equal(countRows(),1,'filter searches all 125 records rather than first 50');
-assert.match(elements.r85TransactionCount.textContent,/Showing 1 of 1/);
-elements.r85TransactionSearch.value='';
-context.r85ManageRender();
-assert.equal(countRows(),50,'search change resets display to 50');
-elements.r85From.value='2026-11-02';
-context.r85ManageRender();
-assert.equal(countRows(),50,'date change resets display to 50');
-console.log('PASS 50-row initial render, incremental loads, all-record search, date/search reset; no data writes');
+assert.equal((elements.r85DailySummary.innerHTML.match(/data-day=/g)||[]).length,30);
+assert.equal(countRows(),0,'no detailed records rendered before View');
+assert.equal(elements.r85DailyDetail.open,false);
+context.r85OpenDaily('2026-11-10');assert.equal(elements.r85DailyDetail.open,true);
+assert.equal(countRows(),50);assert.match(elements.r85TransactionCount.textContent,/Showing 50 of 126/);
+assert.match(elements.r85DailyStats.innerHTML,/₱3750.00/);assert.ok(!elements.r85TransactionBody.innerHTML.includes('SV-999'));
+vm.runInContext('r85TransactionVisible+=50;r85RenderDailyDetails()',context);assert.equal(countRows(),100);
+vm.runInContext('r85TransactionVisible+=50;r85RenderDailyDetails()',context);assert.equal(countRows(),126);assert.equal(elements.r85TransactionMore.hidden,true);
+elements.r85TransactionSearch.value='Unique Customer';context.r85RenderDailyDetails();assert.equal(countRows(),1);assert.match(elements.r85TransactionCount.textContent,/Showing 1 of 1/);
+elements.r85TransactionSearch.value='';context.r85RenderDailyDetails();assert.equal(countRows(),50);
+context.r85CloseDaily();assert.equal(countRows(),0);
+context.r85OpenDaily('2026-11-11');assert.equal(countRows(),1);assert.match(elements.r85TransactionBody.innerHTML,/SV-999/);
+context.r85CloseDaily();context.r85OpenDaily('2026-11-12');assert.equal(countRows(),1);assert.match(elements.r85DailyStats.innerHTML,/₱0.00/);assert.match(elements.r85TransactionBody.innerHTML,/Collection/);
+context.r85CloseDaily();context.r85OpenDaily('2026-11-13');assert.match(elements.r85TransactionBody.innerHTML,/No matching transactions/);
+context.r85CloseDaily();context.window.currentEmployeeRole='cashier';context.r85OpenDaily('2026-11-10');assert.equal(elements.r85DailyDetail.open,false);
+console.log('PASS daily overview, lazy 50-row detail, selected-day scoping, all-day search, reset, collection-only day, empty day and owner gate; no data writes');
