@@ -299,6 +299,8 @@ main{margin-left:185px!important;width:calc(100vw - 185px)!important;padding:116
 .week-total-pill span{display:block;font-size:8px;color:#6e8491;font-weight:800;letter-spacing:.05em}
 .week-total-pill strong{display:block;font-size:18px;color:#0a6eaa;margin-top:2px}
 .weekly-chart{height:270px!important;margin-top:10px!important;padding:15px 18px 0!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:28px!important;align-items:end!important;border-bottom:1px solid #dbe8ef!important}
+#monthlyChart.has-other{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+#monthlyChart .month-chart-status{grid-column:1/-1;align-self:center;text-align:center;color:#6e8491;font-size:13px}
 .week-bar-wrap{height:100%;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important}
 .week-bar{width:58%!important;max-width:82px!important;min-width:34px!important;border-radius:9px 9px 3px 3px!important;background:linear-gradient(180deg,#55baf0,#1684d0)!important;box-shadow:0 8px 16px rgba(22,132,208,.16)!important}
 .week-bar-value{font-size:11px!important;font-weight:800!important;color:#173b55!important}
@@ -1022,19 +1024,19 @@ main{
   </div>
 
   <div class="dashboard-main-grid">
-    <!-- Weekly incentive graph -->
+    <!-- Month-to-date sales by area -->
     <div class="dash-card weekly-card">
       <div class="card-title-row">
         <div>
-          <h2>📊 Weekly Sales by Area</h2>
-          <div class="muted">Current week's sales and actual containers delivered</div>
+          <h2>📊 Monthly Sales by Area</h2>
+          <div class="muted" id="monthChartRange">Current month's sales and actual containers delivered</div>
         </div>
         <div class="week-total-pill">
-          <span>WEEK-TO-DATE</span>
-          <strong id="weekSales">₱0.00</strong>
+          <span>MONTH-TO-DATE</span>
+          <strong id="monthSales" aria-live="polite">—</strong>
         </div>
       </div>
-      <div class="weekly-chart" id="weeklyChart"></div>
+      <div class="weekly-chart" id="monthlyChart" aria-label="Month-to-date sales and containers by area"></div>
       <div class="chart-legend">
         <span><i class="legend-dot sales-dot"></i>Sales (₱)</span>
         <span>TC = actual containers delivered</span>
@@ -2320,6 +2322,53 @@ $('customerTypeFilter').onchange=renderCustomerRows;
 $('customerLastOrderFilter').onchange=renderCustomerRows;
 $('customerProfileModal').addEventListener('click',e=>{if(e.target.id==='customerProfileModal')closeCustomerProfile()});
 
+// Dashboard month-to-date uses the exact Sales & Collections completed-sale,
+// Philippine business-date and area rules. Pagination prevents a silent 1000-row cap.
+let monthlyChartSequence=0;
+async function loadMonthlyAreaChart(calendarDate){
+  const chart=$("monthlyChart"),total=$("monthSales"),range=$("monthChartRange");
+  if(!chart||!total||!range)return;
+  const sequence=++monthlyChartSequence,from=calendarDate.slice(0,7)+"-01",to=calendarDate;
+  const month=new Intl.DateTimeFormat("en-PH",{month:"long",timeZone:"Asia/Manila"}).format(new Date(from+"T12:00:00+08:00"));
+  const day=Number(to.slice(8,10)),label=month+" 1"+(day>1?"–"+day:"")+", "+to.slice(0,4);
+  range.textContent=label+" · Sales and actual containers delivered";
+  const status=message=>{
+    chart.classList.remove("has-other");chart.innerHTML="";
+    const el=document.createElement("div");el.className="month-chart-status";el.textContent=message;chart.appendChild(el);
+    total.textContent="—";
+  };
+  status("Loading month-to-date sales…");
+  try{
+    const orders=await r85ReadAll("orders","id,channel,status,business_date,delivered_at,created_at,area,actual_qty,actual_amount,customer:customers(area)",q=>q.or("and(business_date.gte."+from+",business_date.lte."+to+"),business_date.is.null"));
+    const summary=SolavidaSales.build({orders,from,to});
+    if(sequence!==monthlyChartSequence)return;
+    const names=["North","South","Central","Walk-in"];
+    const series=names.map(name=>summary.areas.find(a=>a.name===name)||{name,sales:0,tc:0});
+    const other=summary.areas.filter(a=>!names.includes(a.name));
+    if(other.length)series.push({name:"Other",sales:other.reduce((s,a)=>s+a.sales,0),tc:other.reduce((s,a)=>s+a.tc,0)});
+    chart.classList.toggle("has-other",other.length>0);
+    chart.innerHTML="";
+    const maxSales=Math.max(...series.map(x=>x.sales),1);
+    series.forEach(x=>{
+      const name=x.name==="Walk-in"?"Walk-In":x.name;
+      const wrap=document.createElement("div");wrap.className="week-bar-wrap";
+      const value=document.createElement("div");value.className="week-bar-value";value.textContent=peso(x.sales/100);
+      const bar=document.createElement("div");bar.className="week-bar";
+      bar.style.height=x.sales>0?Math.max(8,x.sales/maxSales*125)+"px":"0px";
+      if(x.sales<=0){bar.style.minHeight="0";bar.style.boxShadow="none";}
+      bar.title=name+": "+peso(x.sales/100)+" • "+x.tc+" TC";
+      const area=document.createElement("div");area.className="week-bar-label";area.textContent=name;
+      const tc=document.createElement("div");tc.className="week-bar-tc";tc.textContent=x.tc+" TC";
+      wrap.append(value,bar,area,tc);chart.appendChild(wrap);
+    });
+    total.textContent=peso(summary.sales/100);
+  }catch(err){
+    if(sequence!==monthlyChartSequence)return;
+    status("Unable to load monthly sales. Refresh to retry.");
+    console.error("Monthly dashboard error:",err.message||err);
+  }
+}
+
 async function dashboard(){
   const now=new Date();
   const calendarDate=now.toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
@@ -2370,69 +2419,9 @@ async function dashboard(){
   const paymentsMade=Number(p.data?.cash||0)+Number(p.data?.gcash||0)+Number(p.data?.bank_transfer||0)+cashCollections+gcashCollections+bankCollections;
   $("paymentsToday").textContent=peso(paymentsMade);
 
-  // Current business week is Sunday through the current BUSINESS DATE.
-  const day=businessDateObj.getDay();
-  const weekStartDate=new Date(businessDateObj);
-  weekStartDate.setDate(businessDateObj.getDate()-day);
-  const wsY=weekStartDate.getFullYear(), wsM=String(weekStartDate.getMonth()+1).padStart(2,"0"), wsD=String(weekStartDate.getDate()).padStart(2,"0");
-  const weekStartDateStr=`${wsY}-${wsM}-${wsD}`;
-
-  const weekly={
-    North:{sales:0,tc:0}, South:{sales:0,tc:0},
-    Central:{sales:0,tc:0}, "Walk-In":{sales:0,tc:0}
-  };
-
-  function renderWeeklyChart(){
-    const chart=$("weeklyChart");
-    if(!chart) return;
-    chart.innerHTML="";
-    const maxSales=Math.max(...Object.values(weekly).map(x=>x.sales),1);
-    Object.entries(weekly).forEach(([name,x])=>{
-      const wrap=document.createElement("div");
-      wrap.className="week-bar-wrap";
-      const value=document.createElement("div");
-      value.className="week-bar-value";
-      value.textContent=peso(x.sales);
-      const bar=document.createElement("div");
-      bar.className="week-bar";
-      bar.style.height=`${Math.max(8,(x.sales/maxSales)*125)}px`;
-      bar.title=`${name}: ${peso(x.sales)} • ${x.tc} TC`;
-      const label=document.createElement("div");
-      label.className="week-bar-label";
-      label.textContent=name;
-      const tc=document.createElement("div");
-      tc.className="week-bar-tc";
-      tc.textContent=`${x.tc} TC`;
-      wrap.append(value,bar,label,tc);
-      chart.appendChild(wrap);
-    });
-    $("weekSales").textContent=peso(Object.values(weekly).reduce((s,x)=>s+x.sales,0));
-  }
-
-  renderWeeklyChart();
-
-  try{
-    const {data:weekOrders,error:weekError}=await db.from("orders")
-      .select("channel,area,actual_qty,actual_amount")
-      .eq("status","delivered")
-      .gte("business_date",weekStartDateStr)
-      .lte("business_date",businessDate);
-
-    if(weekError){
-      console.error("Weekly dashboard error:",weekError.message);
-    }else{
-      (weekOrders||[]).forEach(o=>{
-        const key=o.channel==="walk_in" ? "Walk-In" : o.area;
-        if(weekly[key]){
-          weekly[key].sales+=Number(o.actual_amount||0);
-          weekly[key].tc+=Number(o.actual_qty||0);
-        }
-      });
-      renderWeeklyChart();
-    }
-  }catch(err){
-    console.error("Weekly dashboard exception:",err);
-  }
+  // The monthly chart uses Philippine calendar today (not a potentially advanced
+  // business date after EOD). Read it alongside today's other dashboard details.
+  const monthChartLoad=loadMonthlyAreaChart(calendarDate);
 
   const {data:orders,error}=await db.from("orders")
     .select("id,channel,status,area,customer_id,actual_qty,actual_amount,containers_returned,customers(customer_type)")
@@ -2455,6 +2444,7 @@ async function dashboard(){
   $("residential").textContent=types.residential.size; $("establishment").textContent=types.establishment.size; $("outlet").textContent=types.outlet.size;
   $("walkinType").textContent=walkins.length;
   $("containersCollected").textContent=deliveryRows.reduce((s,o)=>s+Number(o.containers_returned||0),0);
+  await monthChartLoad;
 }
 async function handlePasswordRecovery(){
   const hash=window.location.hash||"";
