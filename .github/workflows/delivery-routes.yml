@@ -34,6 +34,13 @@ jobs:
         with:
           name: daily-transactions-ui-preview
           path: /tmp/solavida-daily-*.png
+      - run: node tests/monthly-dashboard-ui.test.cjs
+        env:
+          MTD_SCREENSHOT: /tmp/solavida-monthly-dashboard.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monthly-dashboard-preview
+          path: /tmp/solavida-monthly-dashboard.png
       - run: node tests/customers-ui.test.cjs
         env:
           CUSTOMER_SCREENSHOT: /tmp/solavida-customers-desktop.png
