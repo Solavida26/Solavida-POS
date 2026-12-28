@@ -891,6 +891,47 @@ main{
 #r85Transactions .r87-action{background:#f0f1f2;color:#18344a;padding:9px 8px;font-size:12px;white-space:nowrap;width:100%}
 #r85Transactions .r87-action:hover{background:#e0edf6}
 </style>
+<style id="solavida-daily-transactions-style">
+#r85Transactions .r94-daily-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0}
+#r85Transactions .r94-daily-head h2{font-size:22px;margin:0 0 5px}
+#r85Transactions .r94-daily-head p{margin:0}
+#r85Transactions .r94-daily-table{min-width:0;width:100%;table-layout:fixed}
+#r85Transactions .r94-daily-table th,#r85Transactions .r94-daily-table td{width:auto;text-align:right;padding:12px 10px;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#r85Transactions .r94-daily-table thead th{font-size:12px}
+#r85Transactions .r94-daily-table th:first-child,#r85Transactions .r94-daily-table td:first-child{text-align:left;width:17%;font-variant-numeric:tabular-nums}
+#r85Transactions .r94-daily-table th:last-child,#r85Transactions .r94-daily-table td:last-child{width:10%;text-align:center}
+#r85Transactions .r94-daily-table th:nth-child(2){width:16%}
+#r85Transactions .r94-daily-table th:nth-child(3){width:10%}
+#r85Transactions .r94-daily-table .daily-sales{font-weight:700}
+#r85Transactions .r94-daily-table tfoot td{font-weight:700;background:#edf6fa}
+#r85Transactions .r94-daily-table tbody tr:hover{background:#f6fbfe}
+#r85Transactions .daily-view{border:1px solid #d1e5ee;background:#eaf6fb;color:#0877a8;padding:8px 15px;border-radius:8px;font-weight:700;white-space:nowrap}
+#r85DailyCount{padding:9px 0 0}
+#r85Transactions .r94-daily-more{text-align:center;padding:12px 0}
+#r85Transactions .r94-daily-more[hidden]{display:none}
+#r85DailyDetail{width:min(1180px,calc(100vw - 36px));max-height:90vh;border:1px solid #cde2e9;border-radius:16px;padding:22px;color:#073f66;box-sizing:border-box;overflow:auto;background:#fff}
+#r85DailyDetail::backdrop{background:#00283b88}
+#r85Transactions .r94-daily-detail-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+#r85Transactions .r94-daily-detail-head h2{font-size:22px;margin:0 0 8px}
+#r85Transactions .r94-daily-stats{display:flex;gap:15px;flex-wrap:wrap;font-size:14px}
+#r85Transactions .r94-daily-stats strong{color:#064c73;font-size:17px}
+#r85Transactions .r94-detail-table{min-width:1020px}
+#r85Transactions .r94-detail-scroll{max-height:55vh;overflow:auto}
+#r85Transactions .r94-detail-table thead th{position:sticky;top:0;z-index:1}
+#r85Transactions #r85TransactionSearch{width:min(100%,620px);margin:6px 0 10px}
+#r85Transactions #r85TransactionMore{margin-top:6px}
+@media(max-width:1050px){
+ #r85Transactions .r94-daily-table,#r85Transactions .r94-daily-table tbody,#r85Transactions .r94-daily-table tfoot{display:block}
+ #r85Transactions .r94-daily-table thead{display:none}
+ #r85Transactions .r94-daily-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;border-bottom:1px solid #d9e8f0;padding:12px}
+ #r85Transactions .r94-daily-table td{display:block!important;width:auto!important;min-width:0;text-align:left!important;border:0;padding:5px}
+ #r85Transactions .r94-daily-table td:first-child{grid-column:1/-1;font-weight:700;border-bottom:1px solid #e7eff2;padding:5px 5px 10px}
+ #r85Transactions .r94-daily-table td:not(:first-child):not(:last-child)::before{content:attr(data-label);display:block;color:#597888;font-size:10px;text-transform:uppercase;font-weight:600;margin-bottom:3px}
+ #r85Transactions .r94-daily-table td:last-child{grid-column:1/-1;text-align:right!important}
+ #r85Transactions .r94-daily-table tfoot tr{background:#edf6fa}
+ #r85DailyDetail{padding:14px;width:calc(100vw - 18px)}
+}
+</style>
 <style id="v88-owner-compact-style">
 /* V88: owner-only report spacing; leaves all staff pages untouched. */
 #reports .r85-head h1{margin:0 0 6px;line-height:1.18}
@@ -1349,8 +1390,19 @@ main{
  <div class="r85-head"><div><h1>Owner's Reports <small style="font-size:12px;color:#71807c">V90 Delivery Routes</small></h1><div class="muted">Review sales and collections. Owner corrections require a reason and are recorded in the audit log.</div></div><div class="r85-actions"><button onclick="loadOwnerReports()">↻ Refresh</button><button onclick="exportOwnerReport()">Export CSV (Excel)</button><button onclick="r94PrintOwnerReport()">Print</button></div></div>
  <div class="r85-filters"><label>From <input type="date" id="r85From"></label><label>To <input type="date" id="r85To"></label><select id="r85Preset" onchange="r85SetPreset(this.value)"><option value="month">This Month</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This Week</option><option value="last7">Last 7 Days</option><option value="last30">Last 30 Days</option><option value="custom">Custom Dates</option></select><button class="primary" onclick="loadOwnerReports()">Search</button></div>
  <div class="r85-tabs" id="r85Tabs"></div><div id="r85Message" class="r85-note">Choose dates and refresh to view reports.</div><div class="r85-summary"><div id="r85Kpis" class="r85-kpis"></div><div id="r85Table" class="r85-scroll"></div></div>
- <div id="r85Transactions" hidden style="margin-top:20px"><h2>All Transactions</h2><input id="r85TransactionSearch" placeholder="Search customer, order no., reference or amount..." oninput="r85ManageRender()" style="width:min(100%,540px);margin:8px 0"><div id="r85TransactionCount" class="muted"></div><div class="r85-scroll"><table><thead><tr><th>Date</th><th>Type</th><th>Order No.</th><th>Customer</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Action</th></tr></thead><tbody id="r85TransactionBody"></tbody></table></div></div>
- <dialog id="r85Correction" style="width:min(760px,90vw);max-height:90vh;border:1px solid #cde2e9;border-radius:16px;padding:24px;color:#073f66"><h2 id="r85CorrectionTitle"></h2><p>Review quantities, prices, payment details and notes. Saved closings require a separate closing adjustment.</p><div id="r85CorrectionFields"></div><p id="r85CorrectionError" style="color:#ae2525" role="alert"></p><div style="display:flex;gap:10px"><button id="r85EditSave" onclick="r85SaveCorrection('edit')">Save Changes</button><button id="r85EditCancel" onclick="r85SaveCorrection('cancel')" style="color:#a22">Cancel Transaction</button><button onclick="r85CloseCorrection()">Close</button></div><h3>Correction History</h3><div id="r85CorrectionHistory"></div></dialog>
+ <div id="r85Transactions" hidden>
+  <div class="r94-daily-head"><div><h2>Daily Transactions</h2><p class="muted">Completed sales, including unpaid credit sales. Collections are excluded from sales totals.</p></div><div class="r85-actions"><button type="button" id="r85DailyExport" onclick="r94ExportDaily()">Export Excel (CSV)</button><button type="button" id="r85DailyPrint" onclick="r94PrintDaily()">Print</button></div></div>
+  <div id="r85DailySummary" class="r85-scroll"></div><div id="r85DailyCount" class="muted"></div><div id="r85DailyMore" class="r94-daily-more" hidden><button type="button" class="secondary" onclick="r85DailyVisible+=50;r85ManageRender()">Load next 50 days</button></div>
+  <dialog id="r85DailyDetail" aria-labelledby="r85DailyTitle">
+   <div class="r94-daily-detail-head"><div><h2 id="r85DailyTitle">Daily Transactions</h2><div id="r85DailyStats" class="r94-daily-stats"></div></div><button type="button" onclick="r85CloseDaily()" aria-label="Close daily transactions" class="secondary">Close</button></div>
+   <p class="muted">All orders and credit collections for this day. Edit or delete using audited corrections; deletion cancels the record and preserves its history.</p>
+   <input id="r85TransactionSearch" aria-label="Search daily transactions" placeholder="Search customer, order no., reference or amount..." oninput="r85RenderDailyDetails()">
+   <div id="r85TransactionCount" class="muted"></div>
+   <div class="r85-scroll r94-detail-scroll"><table class="r94-detail-table"><thead><tr><th>Date</th><th>Type</th><th>Order No.</th><th>Customer</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Action</th></tr></thead><tbody id="r85TransactionBody"></tbody></table></div>
+   <div id="r85TransactionMore" class="r94-daily-more" hidden><button type="button" class="secondary" onclick="r85TransactionVisible+=50;r85RenderDailyDetails()">Load next 50 transactions</button></div>
+  </dialog>
+ </div>
+ <dialog id="r85Correction" style="width:min(760px,90vw);max-height:90vh;border:1px solid #cde2e9;border-radius:16px;padding:24px;color:#073f66"><h2 id="r85CorrectionTitle"></h2><p>Review quantities, prices, payment details and notes. Saved closings require a separate closing adjustment.</p><div id="r85CorrectionFields"></div><p id="r85CorrectionError" style="color:#ae2525" role="alert"></p><div style="display:flex;gap:10px"><button id="r85EditSave" onclick="r85SaveCorrection('edit')">Save Changes</button><button id="r85EditCancel" onclick="r85SaveCorrection('cancel')" style="color:#a22">Delete / Cancel Transaction</button><button onclick="r85CloseCorrection()">Close</button></div><h3>Correction History</h3><div id="r85CorrectionHistory"></div></dialog>
 </section>
 <section id="settings" class="hidden">
   <div class="os-wrap">
@@ -3172,11 +3224,11 @@ return r85Display(['Event','Count','Status'],[['Void / cancellation audit','—'
 async function r85ReadAll(table,select,filters){let out=[];for(let start=0;;start+=500){let q=db.from(table).select(select).order("id").range(start,start+499);if(filters)q=filters(q);const {data,error}=await q;if(error)throw error;out.push(...(data||[]));if(!data||data.length<500)break;}return out}
 async function r85ReadByIds(table,select,column,ids){const list=[...new Set(ids.filter(Boolean))],out=[];for(let i=0;i<list.length;i+=200){out.push(...await r85ReadAll(table,select,q=>q.in(column,list.slice(i,i+200))));}return [...new Map(out.map(row=>[row.id,row])).values()];}
 let r94LoadSequence=0;
-async function loadOwnerReports(){const sequence=++r94LoadSequence;r85TransactionVisible=50;r85TransactionPageKey='';window.r94SalesData=null;if(typeof currentEmployeeRole==='undefined'||currentEmployeeRole!=='owner'){r85Warn('Owner access required.');$('r85Table').innerHTML='';return}const from=$('r85From').value,to=$('r85To').value;if(!from||!to||from>to){r85Warn('Choose a valid date range.');return}r85Warn('Loading transaction records…');if(r85Tab===3){$('r85Kpis').innerHTML='';$('r85Table').innerHTML='';}try{const period=await r85ReadAll('orders','id,order_no,channel,status,payment_status,payment_method,delivery_personnel_id,served_by_employee_id,delivered_at,created_at,updated_at,notes,business_date,area,customer_id,actual_amount,amount_collected,actual_qty,containers_returned,customer:customers(full_name,customer_type,area),delivery_personnel:employees!orders_delivery_personnel_id_fkey(full_name),served_by:employees!orders_served_by_employee_id_fkey(full_name),order_contributors(employee_id,contribution_type,employee:employees(id,full_name))',q=>q.or('and(business_date.gte.'+from+',business_date.lte.'+to+'),business_date.is.null'));const employees=await r85ReadAll('employees','id,full_name');const orders=period.filter(o=>{const d=r85OrderDate(o);return d>=from&&d<=to});const ids=new Set(orders.map(o=>o.id));const items=await r85ReadByIds('order_items','id,order_id,ordered_qty,delivered_qty,unit_price,line_total,product:products(name)','order_id',[...ids]);const startUtc=new Date(from+'T00:00:00+08:00').toISOString(),endUtc=new Date(new Date(to+'T00:00:00+08:00').getTime()+86400000).toISOString();
+async function loadOwnerReports(){const sequence=++r94LoadSequence;r85DailyVisible=50;r85TransactionVisible=50;r85TransactionPageKey='';window.r94SalesData=null;if(typeof currentEmployeeRole==='undefined'||currentEmployeeRole!=='owner'){r85Warn('Owner access required.');$('r85Table').innerHTML='';return}const from=$('r85From').value,to=$('r85To').value;if(!from||!to||from>to){r85Warn('Choose a valid date range.');return}r85Warn('Loading transaction records…');if(r85Tab===3){$('r85Kpis').innerHTML='';$('r85Table').innerHTML='';r85DailyLoading();}try{const period=await r85ReadAll('orders','id,order_no,channel,status,payment_status,payment_method,delivery_personnel_id,served_by_employee_id,delivered_at,created_at,updated_at,notes,business_date,area,customer_id,actual_amount,amount_collected,actual_qty,containers_returned,customer:customers(full_name,customer_type,area),delivery_personnel:employees!orders_delivery_personnel_id_fkey(full_name),served_by:employees!orders_served_by_employee_id_fkey(full_name),order_contributors(employee_id,contribution_type,employee:employees(id,full_name))',q=>q.or('and(business_date.gte.'+from+',business_date.lte.'+to+'),business_date.is.null'));const employees=await r85ReadAll('employees','id,full_name');const orders=period.filter(o=>{const d=SolavidaSales.saleDay(o);return d>=from&&d<=to});const ids=new Set(orders.map(o=>o.id));const items=await r85ReadByIds('order_items','id,order_id,ordered_qty,delivered_qty,unit_price,line_total,product:products(name)','order_id',[...ids]);const startUtc=new Date(from+'T00:00:00+08:00').toISOString(),endUtc=new Date(new Date(to+'T00:00:00+08:00').getTime()+86400000).toISOString();
 const received=await r85ReadAll('payments','id,order_id,amount,payment_method,reference_number,received_at',q=>q.gte('received_at',startUtc).lt('received_at',endUtc));
 const selectedPayments=await r85ReadByIds('payments','id,order_id,amount,payment_method,reference_number,received_at','order_id',[...ids]);
 const payments=[...new Map([...received,...selectedPayments].map(p=>[p.id,p])).values()];
-const orderPayments=selectedPayments.filter(p=>ids.has(p.order_id)&&orders.some(o=>o.id===p.order_id&&r85Completed(o)));const collections=await r85ReadAll('credit_collections','id,credit_account_id,amount,original_amount,cancelled_at,cancellation_reason,updated_at,notes,reference_number,payment_method,business_date,collected_at,account:credit_accounts(customer:customers(full_name))',q=>q.or('business_date.lte.'+to+',business_date.is.null'));const allCollections=collections.filter(c=>{const d=String(c.business_date||c.collected_at||'').slice(0,10);return d>=from&&d<=to});const activeCollections=allCollections.filter(c=>!c.cancelled_at);const audit=[]; /* Audit history loads only when reviewing a correction. */const charges=await r85ReadAll('credit_charges','id,credit_account_id,order_id,amount,posted_at');const olderIds=[...new Set([...received.map(p=>p.order_id),...charges.map(c=>c.order_id)].filter(id=>id&&!ids.has(id)))];
+const orderPayments=selectedPayments.filter(p=>ids.has(p.order_id)&&orders.some(o=>o.id===p.order_id&&r85Completed(o)));const collections=await r85ReadAll('credit_collections','id,credit_account_id,amount,original_amount,cancelled_at,cancellation_reason,updated_at,notes,reference_number,payment_method,business_date,collected_at,account:credit_accounts(customer:customers(full_name))',q=>q.or('business_date.lte.'+to+',business_date.is.null'));const allCollections=collections.filter(c=>{const d=SolavidaSales.day(c.business_date||c.collected_at);return d>=from&&d<=to});const activeCollections=allCollections.filter(c=>!c.cancelled_at);const audit=[]; /* Audit history loads only when reviewing a correction. */const charges=await r85ReadAll('credit_charges','id,credit_account_id,order_id,amount,posted_at');const olderIds=[...new Set([...received.map(p=>p.order_id),...charges.map(c=>c.order_id)].filter(id=>id&&!ids.has(id)))];
 const oldOrders=await r85ReadByIds('orders','id,channel,status,business_date,delivered_at,created_at','id',olderIds);
 const all=[...orders,...oldOrders];
 if(sequence!==r94LoadSequence)return;window.r94SalesData=SolavidaSales.build({orders:all,payments,collections,charges,from,to});r85Employees=employees;r85Orders=orders;r85Items=items;r85Payments=orderPayments;r85AllCollections=allCollections;r85Collections=activeCollections;r85Audit=audit;r85Render()}catch(e){if(sequence!==r94LoadSequence)return;window.r94SalesData=null;r85Orders=[];r85Items=[];r85Payments=[];r85Collections=[];r85AllCollections=[];r85Audit=[];r85Display(['Report status'],[['Unable to load report records.']],[], 'Database read failed: '+String(e.message||e)+'. No records were modified.')}}
@@ -3187,34 +3239,69 @@ function r85ShortOrderNo(serial){
  const match=raw.match(/^SV-\d{8}-(\d+)$/i);
  return match?'SV-'+match[1]:raw;
 }
-// Render a maximum of 50 transaction rows initially to reduce DOM work.
+// Show one summary row per business day; build individual records only on View.
+let r85DailyVisible=50,r85DailyDate='';
 let r85TransactionVisible=50,r85TransactionPageKey='';
+function r85DailyLoading(){
+ $('r85DailySummary').innerHTML='<p class="muted" style="padding:14px">Loading daily transactions…</p>';
+ $('r85DailyCount').textContent='';$('r85DailyMore').hidden=true;
+ $('r85DailyExport').disabled=true;$('r85DailyPrint').disabled=true;
+ $('r85TransactionBody').innerHTML='';$('r85TransactionCount').textContent='Loading selected day…';$('r85TransactionMore').hidden=true;
+ $('r85DailyStats').textContent='';
+}
 function r85ManageRender(){
- const host=$('r85Transactions');host.hidden=r85Tab!==3;$('reports').classList.toggle('r85-sales-layout',r85Tab===3);if(r85Tab!==3)return;
- const q=($('r85TransactionSearch')?.value||'').toLowerCase().trim();
- // Display-only labels; real database IDs remain untouched. Assign collection labels
- // consistently using the full loaded collection set, including cancelled records.
+ const host=$('r85Transactions');host.hidden=r85Tab!==3;$('reports').classList.toggle('r85-sales-layout',r85Tab===3);
+ if(r85Tab!==3){if($('r85DailyDetail').open)r85CloseDaily();return;}
+ const valid=r94DailyReportValid();
+ $('r85DailyExport').disabled=!valid;$('r85DailyPrint').disabled=!valid;
+ if(!valid){
+  $('r85DailySummary').innerHTML='<p class="muted" style="padding:14px">Load the selected date range to view daily transactions.</p>';
+  $('r85DailyCount').textContent='';$('r85DailyMore').hidden=true;
+  if($('r85DailyDetail').open)r85CloseDaily();
+  return;
+ }
+ const s=window.r94SalesData,count=Math.min(r85DailyVisible,s.daily.length);
+ $('r85DailySummary').innerHTML=r94DailyTable(s,true,count);
+ $('r85DailyCount').textContent='Showing '+count+' of '+s.daily.length+' days · Period total includes every selected date.';
+ $('r85DailyMore').hidden=count>=s.daily.length;
+ if($('r85DailyDetail').open){if(s.daily.some(d=>d.date===r85DailyDate))r85RenderDailyDetails();else r85CloseDaily();}
+}
+function r85OpenDaily(date){
+ if(window.currentEmployeeRole!=='owner'||!r94DailyReportValid()||!window.r94SalesData.daily.some(d=>d.date===date))return;
+ r85DailyDate=date;r85TransactionVisible=50;r85TransactionPageKey='';$('r85TransactionSearch').value='';
+ r85RenderDailyDetails();if(!$('r85DailyDetail').open)$('r85DailyDetail').showModal();
+}
+function r85CloseDaily(){
+ if($('r85DailyDetail').open)$('r85DailyDetail').close();
+ r85DailyDate='';$('r85TransactionBody').innerHTML='';$('r85TransactionCount').textContent='';$('r85TransactionMore').hidden=true;
+}
+function r85RenderDailyDetails(){
+ if(!r94DailyReportValid())return;
+ const date=r85DailyDate,day=window.r94SalesData.daily.find(d=>d.date===date);if(!day)return;
+ $('r85DailyTitle').textContent='Daily Transactions — '+new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'2-digit',year:'numeric'}).format(new Date(date+'T00:00:00Z'));
+ $('r85DailyStats').innerHTML='<span>Total Sales <strong>'+r85Money(day.sales/100)+'</strong></span><span>Total TC <strong>'+esc(String(day.tc))+'</strong></span>';
+ const q=($('r85TransactionSearch').value||'').toLowerCase().trim();
+ // Keep collection labels and repeated-reference checks across the loaded period.
  const orderedCollections=[...r85AllCollections].sort((a,b)=>String(a.collected_at||a.created_at||a.business_date||'').localeCompare(String(b.collected_at||b.created_at||b.business_date||''))||String(a.id).localeCompare(String(b.id)));
  const collectionLabels=new Map(orderedCollections.map((c,i)=>[c.id,'COL-'+String(i+1).padStart(4,'0')]));
- const entries=[...r85Orders.map(o=>({kind:'order',id:o.id,date:r85OrderDate(o),serial:o.order_no,displayNo:r85ShortOrderNo(o.order_no),name:o.channel==='walk_in'?'Walk-In':o.customer?.full_name||'Customer',amount:r85N(o.actual_amount),method:o.payment_status==='credit'?'Credit':r85Label(o.payment_method||'Unspecified'),ref:r85Payments.filter(p=>p.order_id===o.id).map(p=>p.reference_number).filter(Boolean).join(', '),status:r85Label(o.status),cancelled:o.status==='cancelled'})),...r85AllCollections.map(c=>({kind:'collection',id:c.id,date:String(c.business_date||c.collected_at).slice(0,10),serial:'COL-'+c.id,displayNo:collectionLabels.get(c.id),name:c.account?.customer?.full_name||'Customer',amount:r85N(c.amount),method:r85Label(c.payment_method),ref:c.reference_number||'',status:c.cancelled_at?'Cancelled':(c.reference_number&&r85AllCollections.filter(z=>!z.cancelled_at&&z.payment_method===c.payment_method&&String(z.reference_number||'').trim().toLowerCase()===c.reference_number.trim().toLowerCase()).length>1?'Repeated Reference — Review':'Collected'),cancelled:!!c.cancelled_at}))].sort((a,b)=>b.date.localeCompare(a.date)||a.serial.localeCompare(b.serial));
+ const refs=new Map();for(const c of r85AllCollections){const ref=String(c.reference_number||'').trim().toLowerCase(),key=c.payment_method+'|'+ref;if(!c.cancelled_at&&ref)refs.set(key,(refs.get(key)||0)+1);}
+ const orders=r85Orders.filter(o=>SolavidaSales.saleDay(o)===date),collections=r85AllCollections.filter(c=>SolavidaSales.day(c.business_date||c.collected_at)===date);
+ const orderIds=new Set(orders.map(o=>o.id)),paymentRefs=new Map();
+ for(const p of r85Payments)if(orderIds.has(p.order_id)&&p.reference_number){if(!paymentRefs.has(p.order_id))paymentRefs.set(p.order_id,[]);paymentRefs.get(p.order_id).push(p.reference_number);}
+ const entries=[...orders.map(o=>({kind:'order',id:o.id,date,serial:o.order_no,displayNo:r85ShortOrderNo(o.order_no),name:o.channel==='walk_in'?'Walk-In':o.customer?.full_name||'Customer',amount:r85N(o.actual_amount),method:o.payment_status==='credit'?'Credit':r85Label(o.payment_method||'Unspecified'),ref:(paymentRefs.get(o.id)||[]).join(', '),status:r85Label(o.status),cancelled:o.status==='cancelled'})),...collections.map(c=>({kind:'collection',id:c.id,date,serial:'COL-'+c.id,displayNo:collectionLabels.get(c.id),name:c.account?.customer?.full_name||'Customer',amount:r85N(c.amount),method:r85Label(c.payment_method),ref:c.reference_number||'',status:c.cancelled_at?'Cancelled':(c.reference_number&&(refs.get(c.payment_method+'|'+String(c.reference_number).trim().toLowerCase())||0)>1?'Repeated Reference — Review':'Collected'),cancelled:!!c.cancelled_at}))].sort((a,b)=>String(a.serial).localeCompare(String(b.serial)));
  const filtered=entries.filter(x=>[x.serial,x.displayNo,x.name,x.ref,x.status,x.kind,String(x.amount)].join(' ').toLowerCase().includes(q));
- const pageKey=[$('r85From').value,$('r85To').value,q].join('|');
+ const pageKey=[date,q].join('|');
  if(pageKey!==r85TransactionPageKey){r85TransactionVisible=50;r85TransactionPageKey=pageKey;}
  const visible=filtered.slice(0,r85TransactionVisible);
- $('r85TransactionCount').textContent='Showing '+visible.length+' of '+filtered.length+' matching records ('+entries.length+' in the selected period) · '+r85Orders.length+' sales orders · '+r85AllCollections.length+' collections (including cancelled)';
+ $('r85TransactionCount').textContent='Showing '+visible.length+' of '+filtered.length+' matching records ('+entries.length+' on this day) · '+orders.length+' sales orders · '+collections.length+' collections (including cancelled)';
  const statusStyle=x=>x.cancelled?'r87-cancelled':x.status.includes('Repeated Reference')?'r87-warning':x.status==='Collected'?'r87-collected':x.status==='Delivered'?'r87-delivered':'r87-neutral';
- $('r85TransactionBody').innerHTML=visible.map(x=>`<tr><td>${esc(x.date)}</td><td><span class="r87-kind ${x.kind==='order'?'r87-sale':'r87-collection'}">${x.kind==='order'?'Sale':'Collection'}</span></td><td class="r87-order-no" title="${esc(x.serial)}">${esc(x.displayNo)}</td><td class="r87-customer"><strong>${esc(x.name)}</strong></td><td>${r85Money(x.amount)}</td><td>${esc(x.method)}</td><td class="r87-reference" title="${esc(x.ref||'')}">${esc(x.ref||'—')}</td><td><span class="r87-status ${statusStyle(x)}">${esc(x.status)}</span></td><td><button class="r87-action" onclick="r85OpenCorrection('${x.kind}','${x.id}')">${x.cancelled?'View':'Edit / Cancel'}</button></td></tr>`).join('')||'<tr><td colspan="9">No matching transactions.</td></tr>';
- let more=host.querySelector('#r85TransactionMore');
- if(!more){more=document.createElement('div');more.id='r85TransactionMore';more.style.cssText='padding:12px 0;text-align:center';host.appendChild(more);}
- if(filtered.length>visible.length){
-  more.innerHTML='<button type="button" class="secondary">Load next 50 transactions</button>';
-  more.querySelector('button').onclick=()=>{r85TransactionVisible+=50;r85ManageRender();};
- }else more.innerHTML=filtered.length?'All matching transactions displayed.':'';
+ $('r85TransactionBody').innerHTML=visible.map(x=>`<tr><td>${esc(x.date)}</td><td><span class="r87-kind ${x.kind==='order'?'r87-sale':'r87-collection'}">${x.kind==='order'?'Sale':'Collection'}</span></td><td class="r87-order-no" title="${esc(x.serial)}">${esc(x.displayNo)}</td><td class="r87-customer"><strong>${esc(x.name)}</strong></td><td>${r85Money(x.amount)}</td><td>${esc(x.method)}</td><td class="r87-reference" title="${esc(x.ref||'')}">${esc(x.ref||'—')}</td><td><span class="r87-status ${statusStyle(x)}">${esc(x.status)}</span></td><td><button type="button" class="r87-action" data-kind="${esc(x.kind)}" data-id="${esc(x.id)}" onclick="r85OpenCorrection(this.dataset.kind,this.dataset.id)">${x.cancelled?'View History':'Edit / Delete'}</button></td></tr>`).join('')||'<tr><td colspan="9">No matching transactions for this day.</td></tr>';
+ $('r85TransactionMore').hidden=filtered.length<=visible.length;
 }
 function r85CloseCorrection(){if(!r85Saving)$('r85Correction').close();}
 function r85OpenCorrection(kind,id){
- if(window.currentEmployeeRole!=='owner')return;
- const record=(kind==='order'?r85Orders:r85AllCollections).find(x=>x.id===id);if(!record)return;
+ if(window.currentEmployeeRole!=='owner'||!r94DailyReportValid()||!$('r85DailyDetail').open)return;
+ const record=(kind==='order'?r85Orders:r85AllCollections).find(x=>x.id===id);if(!record|| (kind==='order'?SolavidaSales.saleDay(record):SolavidaSales.day(record.business_date||record.collected_at))!==r85DailyDate)return;
  r85Editing={kind,id,record};const cancelled=kind==='order'?record.status==='cancelled':!!record.cancelled_at;
  const isCredit=kind==='order'&&record.payment_status==='credit';const payment=r85Payments.find(x=>x.order_id===id);
  $('r85CorrectionTitle').textContent=(kind==='order'?record.order_no:'Collection: '+(record.account?.customer?.full_name||id));
