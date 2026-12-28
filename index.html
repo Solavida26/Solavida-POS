@@ -3172,7 +3172,9 @@ function r85OpenCorrection(kind,id){
  (async()=>{
   try{
    const cols='id,category,action,order_id,actor_employee_id,before_data,after_data,detail,created_at';
-   const logs=await r85ReadAll('audit_logs',cols,q=>kind==='order'?q.eq('order_id',id):q.eq('detail->>transaction_id',id));
+   const direct=kind==='order'?await r85ReadAll('audit_logs',cols,q=>q.eq('order_id',id)):[];
+   const linked=await r85ReadAll('audit_logs',cols,q=>q.eq('detail->>transaction_id',id));
+   const logs=[...new Map([...direct,...linked].map(a=>[a.id,a])).values()].sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
    if(r85Editing?.id!==id||!$('r85Correction').open)return;
    const details=logs.map(a=>`<details><summary>${esc(r85Label(a.action))} · ${esc(new Date(a.created_at).toLocaleString('en-PH',{timeZone:'Asia/Manila'}))}</summary><p>${esc(a.detail?.reason||'')}</p><p>Amount: ${r85Money(a.before_data?.order?.actual_amount??a.before_data?.amount)} → ${r85Money(a.after_data?.order?.actual_amount??a.after_data?.amount)}</p><p>Recorded By: ${esc(r85Employees.find(e=>e.id===a.actor_employee_id)?.full_name||'Assisted Correction')}</p></details>`).join('');
    $('r85CorrectionHistory').innerHTML=(cancelled&&kind==='collection'?`<p><strong>Cancelled original amount: ${r85Money(record.original_amount)}</strong><br>${esc(record.cancellation_reason||'')}</p>`:'')+(details||'<p>No correction history recorded.</p>');
