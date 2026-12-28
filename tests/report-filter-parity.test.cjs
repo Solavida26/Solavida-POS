@@ -41,7 +41,7 @@ vm.createContext(fields);
 vm.runInContext(html.slice(start,end),fields);
 (async()=>{
  await fields.loadOwnerReports();
- const expected=build({...fixtures,from:'2026-11-01',to:'2026-11-03'});
+ const expected=build({orders:fixtures.orders,payments:fixtures.payments,collections:fixtures.credit_collections,charges:fixtures.credit_charges,from:'2026-11-01',to:'2026-11-03'});
  const got=fields.window.r94SalesData;
  assert(got,'report loaded');
  for(const key of ['sales','tc','payments','current','previous','credit'])assert.equal(got[key],expected[key],key+' parity');
